@@ -62,14 +62,21 @@ class Salida(BaseModel):
     requiere_revision_humana: Literal[True] = True
     confianza: float = Field(ge=0, le=1)
 
+
     @model_validator(mode="after")
     def validar_solicitud(self):
+        """Comprueba la coherencia entre el tipo, los datos y la acción."""
+
+        # 1. Solicitudes de insumos
         if self.tipo == TipoSolicitud.solicitud_insumo:
             faltantes = []
+
             if not self.producto:
                 faltantes.append(CampoFaltante.producto)
+
             if self.cantidad is None:
                 faltantes.append(CampoFaltante.cantidad)
+
             if self.unidad is None:
                 faltantes.append(CampoFaltante.unidad)
 
@@ -83,9 +90,34 @@ class Salida(BaseModel):
                 if faltantes
                 else AccionSugerida.enviar_a_revision
             )
-            if self.accion_sugerida != accion_esperada:
+
+        # 2. Consultas, modificaciones y mensajes fuera de alcance
+        else:
+            acciones_por_tipo = {
+                TipoSolicitud.consulta:
+                    AccionSugerida.derivar_a_propietario,
+
+                TipoSolicitud.modificacion:
+                    AccionSugerida.derivar_a_propietario,
+
+                TipoSolicitud.fuera_de_alcance:
+                    AccionSugerida.fuera_de_alcance,
+            }
+
+            accion_esperada = acciones_por_tipo[self.tipo]
+
+            if self.campos_faltantes:
                 raise ValueError(
-                    f"para esta solicitud, accion_sugerida debe ser "
-                    f"'{accion_esperada.value}'"
+                    "Los campos_faltantes solo corresponden "
+                    "a solicitudes de insumos."
                 )
+
+        # 3. Comprobar que la acción sea coherente
+        if self.accion_sugerida != accion_esperada:
+            raise ValueError(
+                f"Para el tipo '{self.tipo.value}', "
+                f"accion_sugerida debe ser "
+                f"'{accion_esperada.value}'."
+            )
+
         return self

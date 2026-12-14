@@ -1,0 +1,23 @@
+{
+  "proyecto": "fde-cafeteria",
+  "etapa": "PE2",
+  "descripcion": "Resultados de la primera ejecución real del motor LLM con Anthropic.",
+  "consultas_ejecutadas": 5,
+  "respuestas_validadas": 5,
+  "metricas_agregadas": {
+    "tokens_entrada_promedio": 1748.0,
+    "tokens_salida_promedio": 417.2,
+    "costo_promedio_usd": 0.0003834,
+    "costo_total_estimado_usd": 0.001917,
+    "latencia_promedio_ms": 2033.78,
+    "latencia_p95_observada_ms": 3050.72,
+    "meta_latencia_ms": 5000,
+    "meta_latencia_cumplida": true
+  },
+  "observaciones": [
+    "Las cinco consultas reales produjeron respuestas validadas por el contrato Pydantic.",
+    "La latencia p95 observada se calculó con cinco mediciones y corresponde al máximo de la muestra.",
+    "No se conservaron los registros individuales completos de las consultas.",
+    "No se repitieron llamadas a Anthropic para reconstruir los resultados."
+  ]
+}
