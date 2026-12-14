@@ -17,9 +17,7 @@ El proyecto está organizado en los siguientes componentes:
 - **Motor LLM (`src/motor.py`):** coordina la comunicación con Anthropic, procesa las respuestas, mide latencia y consumo de tokens, valida los resultados y gestiona reintentos.
 - **Contratos (`src/contratos.py`):** define los modelos de entrada y salida mediante Pydantic. Garantiza que las respuestas cumplan una estructura y reglas de validación.
 - **Configuración (`src/configuracion.py`):** centraliza la lectura de parámetros desde `config.toml` y variables de entorno.
-
-- **Prompts (`prompts/`):** contiene `sistema_v1.txt`, que es el prompt general utilizado actualmente por el motor, y `solicitud_insumo.txt`, que conserva una definición complementaria del comportamiento esperado para las solicitudes de insumos y todavía no está integrado directamente en la ejecución.
-
+- **Prompts (`prompts/`):** contiene `sistema_v1.txt`, utilizado actualmente como prompt general del motor, y `solicitud_insumo.txt`, que conserva una definición complementaria del comportamiento esperado para las solicitudes de insumos y todavía no está integrado directamente en la ejecución.
 - **Pruebas (`tests/`):** verifica los contratos y el comportamiento del motor mediante pruebas automatizadas.
 
 ### Flujo de procesamiento
@@ -55,7 +53,16 @@ La API de Anthropic se factura según el consumo. Una suscripción a Claude no e
 
 ## 5. Instalación y configuración
 
-### 5.1. Crear entorno virtual
+### 5.1. Obtener el proyecto
+
+Clonar el repositorio:
+
+```bash
+git clone https://github.com/Hector3008/fde-cafeteria.git
+cd fde-cafeteria
+```
+
+### 5.2. Crear entorno virtual
 
 En Windows PowerShell:
 
@@ -64,30 +71,44 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 5.2. Instalar dependencias
+En Linux o macOS:
 
-```powershell
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 5.3. Instalar dependencias
+
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 5.3. Configurar variables de entorno
+### 5.4. Configurar variables de entorno
 
-Crear un archivo `.env` en la raíz del proyecto:
+El repositorio incluye un archivo `.env.example` que sirve como plantilla para configurar las variables necesarias.
+
+Crear el archivo `.env` a partir de esa plantilla.
+
+En Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Editar `.env` e incorporar la API key:
 
 ```env
 ANTHROPIC_API_KEY=tu_api_key
+ANTHROPIC_MODEL=claude-haiku-5-5
 ```
 
-Opcionalmente, se puede especificar otro modelo:
+La variable `ANTHROPIC_MODEL` permite especificar el modelo que utilizará el motor.
 
-```env
-ANTHROPIC_MODEL=identificador_del_modelo
-```
+**Importante:** el archivo `.env` contiene información sensible y está excluido del control de versiones mediante `.gitignore`. Nunca debe publicarse la API key.
 
-El archivo `.env` contiene información sensible y no debe subirse al repositorio.
-
-### 5.4. Parámetros de configuración
+### 5.5. Parámetros de configuración
 
 Los parámetros generales se encuentran en `config.toml`.
 
@@ -98,12 +119,12 @@ Configuración actual:
 | Proveedor | anthropic |
 | Modelo | claude-haiku-5-5 |
 | Máximo de tokens | 700 |
-| Reintentos por validación | 1 |
-| Meta de latencia p95 | 5.000 ms |
-| Precio de entrada configurado | USD 0,10 por millón de tokens |
-| Precio de salida configurado | USD 0,50 por millón de tokens |
+| Máximo de reintentos de validación | 1 |
+| Precio de entrada configurado | USD 0.10 / millón de tokens |
+| Precio de salida configurado | USD 0.50 / millón de tokens |
+| Meta de latencia p95 | 5000 ms |
 
-Los precios son parámetros de referencia utilizados para estimar costos. Deben verificarse y actualizarse según la tarifa vigente del modelo antes de realizar nuevas mediciones.
+Los precios son valores de referencia registrados en la configuración del proyecto y deben contrastarse con las tarifas oficiales vigentes antes de realizar nuevas estimaciones de costos.
 
 ## 6. Estructura del proyecto
 
@@ -111,7 +132,6 @@ Los precios son parámetros de referencia utilizados para estimar costos. Deben 
 fde-cafeteria/
 │
 ├── evidencias/
-│   └── pe2_resultados.json
 │
 ├── prompts/
 │   ├── sistema_v1.txt
@@ -127,126 +147,174 @@ fde-cafeteria/
 │   ├── test_contratos.py
 │   └── test_motor.py
 │
-├── .env                  # Local, no versionado
+├── .env.example
 ├── .gitignore
 ├── config.toml
-├── requirements.txt
 ├── prueba.py
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
-## 7. Ejecución
+### Descripción de directorios
 
-Desde la raíz del proyecto y con el entorno virtual activado:
+- `src/`: contiene la implementación del sistema.
+- `tests/`: contiene las pruebas automatizadas.
+- `prompts/`: conserva las instrucciones utilizadas y documentadas para el modelo.
+- `evidencias/`: almacena los materiales de respaldo de la evaluación del proyecto.
 
-```powershell
+El archivo `prueba.py` permite realizar una comprobación manual de los modelos de entrada y salida definidos mediante Pydantic.
+
+## 7. Ejecución del motor
+
+Con el entorno virtual activo y las variables de entorno configuradas, ejecutar:
+
+```bash
 python -m src.motor
 ```
 
-Esta ejecución realiza cinco consultas de demostración contra la API de Anthropic y presenta los resultados individuales y las métricas agregadas.
+Esta ejecución utiliza la API de Anthropic y puede generar consumo facturable.
 
-**Importante:** esta ejecución genera consumo de API y puede tener un costo. No es necesario repetirla para ejecutar las pruebas automatizadas.
+No es necesario realizar llamadas reales al proveedor para ejecutar las pruebas automatizadas.
 
 ## 8. Pruebas automatizadas
 
-Para ejecutar la suite completa:
+El proyecto utiliza `pytest` y `unittest` para verificar el comportamiento de los contratos y del motor.
 
-```powershell
+Ejecutar todas las pruebas:
+
+```bash
 python -m pytest -v
 ```
 
-Las pruebas verifican:
+### 8.1. Pruebas de contratos
 
-- Validación de solicitudes completas.
-- Detección de solicitudes sin cantidad.
-- Interpretación de consultas derivadas.
-- Interpretación de mensajes fuera de alcance.
-- Rechazo de acciones incoherentes.
-- Reintento ante respuestas con JSON inválido.
+Archivo: `tests/test_contratos.py`
 
-La prueba del motor utiliza un cliente simulado, por lo que no necesita realizar llamadas reales a Anthropic.
+Se verifican seis escenarios:
 
-### Resultado de la ejecución de PE2
+1. Consulta derivada.
+2. Mensaje fuera de alcance.
+3. Modificación derivada.
+4. Rechazo de acciones incoherentes.
+5. Solicitud completa.
+6. Solicitud sin cantidad.
+
+### 8.2. Pruebas del motor
+
+Archivo: `tests/test_motor.py`
+
+Se verifican tres escenarios:
+
+1. **Reintento ante JSON inválido:** comprueba que el motor pueda recuperarse de una respuesta que no cumple el formato JSON esperado.
+2. **Error al agotar los reintentos:** comprueba que el motor devuelva un error estructurado cuando las respuestas continúan siendo inválidas.
+3. **Error de conexión con la API:** comprueba que el motor capture errores pertenecientes a la jerarquía de excepciones de Anthropic.
+
+Las pruebas del motor utilizan clientes simulados, por lo que no requieren llamadas reales a la API.
+
+### 8.3. Resultado de las pruebas
+
+Última ejecución registrada:
+
+```text
+============================= test session starts =============================
+
+collected 9 items
+
+tests/test_contratos.py
+6 PASSED
+
+tests/test_motor.py
+3 PASSED
+
+============================== 9 passed in 6.51s ===============================
+```
 
 | Indicador | Resultado |
 |---|---:|
-| Pruebas ejecutadas | 7 |
-| Pruebas aprobadas | 7 |
+| Pruebas ejecutadas | 9 |
+| Pruebas aprobadas | 9 |
 | Pruebas fallidas | 0 |
-| Tiempo de ejecución | 7,12 segundos |
+
+**Resultado:** todas las pruebas automatizadas finalizaron correctamente.
 
 ## 9. Resultados de evaluación del motor LLM
 
 Se realizaron cinco consultas reales para evaluar el comportamiento del motor.
 
-### Resultados generales
+La evaluación contempla el procesamiento de solicitudes, la interpretación de los mensajes y la generación de respuestas estructuradas.
 
-| Indicador | Resultado |
-|---|---:|
-| Consultas ejecutadas | 5 |
-| Respuestas validadas | 5 |
-| Tokens de entrada promedio | 1.748 |
-| Tokens de salida promedio | 417,2 |
-| Costo promedio estimado | USD 0,0003834 |
-| Costo total estimado | USD 0,001917 |
-| Latencia promedio | 2.033,78 ms |
-| Latencia p95 observada | 3.050,72 ms |
+Se consideran indicadores técnicos como:
 
-### Evaluación del KPI de latencia
+- Latencia de respuesta.
+- Consumo de tokens de entrada.
+- Consumo de tokens de salida.
+- Costo estimado por consulta.
+- Cumplimiento del contrato de salida.
 
-La meta técnica recuperada de PE1 establece una latencia p95 menor o igual a 5.000 ms.
+### Consideraciones sobre la evaluación
 
-**Resultado: CUMPLIDO.**
+La muestra de evaluación está compuesta por cinco consultas. Por tanto, el percentil 95 (p95) calculado corresponde al máximo de la muestra y constituye una evidencia inicial de desempeño, no una prueba de rendimiento bajo carga sostenida.
 
-La medición observada fue de 3.050,72 ms, inferior al límite establecido.
+La meta técnica establecida para el proyecto es:
 
-Debe considerarse que el conjunto de evaluación contiene únicamente cinco consultas. Por tanto, el p95 calculado corresponde al máximo de la muestra y constituye una evidencia inicial de desempeño, no una prueba de rendimiento bajo carga sostenida.
+**Latencia p95 menor o igual a 5000 ms.**
 
-Los resultados agregados se encuentran documentados en `evidencias/pe2_resultados.json`.
+Los resultados experimentales deben interpretarse considerando el tamaño reducido de la muestra.
 
-## 10. Alcance y limitaciones actuales
+## 10. Seguridad y control
 
-En esta etapa el sistema:
+El proyecto contempla las siguientes medidas:
 
-- Interpreta mensajes en lenguaje natural.
-- Identifica solicitudes de insumos.
-- Estructura información mediante un contrato Pydantic.
-- Detecta información faltante.
-- Identifica consultas fuera del alcance.
-- Propone acciones sujetas a revisión humana.
-- Controla respuestas inválidas mediante reintentos.
-- Registra métricas de latencia, tokens y costos estimados.
+- Uso de variables de entorno para almacenar credenciales.
+- Exclusión del archivo `.env` mediante `.gitignore`.
+- Separación entre configuración, contratos y lógica del motor.
+- Validación de las respuestas generadas mediante Pydantic.
+- Manejo controlado de errores del proveedor.
+- Revisión humana antes de cualquier decisión operativa.
 
-Todavía no:
+El motor no tiene autoridad para aprobar solicitudes ni ejecutar acciones sobre los sistemas de la cafetería.
 
-- Consulta el inventario real de la cafetería.
-- Determina automáticamente cantidades de compra.
-- Genera órdenes de compra.
-- Modifica registros operativos.
-- Ejecuta acciones sin aprobación humana.
-- Se encuentra desplegado como servicio productivo.
+## 11. Alcance y limitaciones de PE2
 
-## 11. Estado de PE2
+En esta etapa se implementa la base técnica para interpretar solicitudes de insumos mediante un modelo de lenguaje.
 
-- [x] Integración con Anthropic.
-- [x] Configuración centralizada.
+### Funcionalidades implementadas
+
 - [x] Contratos de entrada y salida con Pydantic.
-- [x] Prompt inicial del sistema.
-- [x] Interpretación de solicitudes.
-- [x] Detección de información faltante.
-- [x] Identificación de consultas fuera de alcance.
-- [x] Reintentos ante respuestas inválidas.
-- [x] Manejo de resultados y errores.
-- [x] Medición de tokens, costos y latencia.
-- [x] Ejecución de cinco consultas reales.
-- [x] Registro de métricas agregadas.
-- [x] Siete pruebas automatizadas aprobadas.
-- [ ] Revisión final de documentación y evidencias.
-- [ ] Commit y etiqueta de versión PE2.
+- [x] Integración con Anthropic.
+- [x] Configuración mediante TOML y variables de entorno.
+- [x] Interpretación de solicitudes de insumos.
+- [x] Identificación de información faltante.
+- [x] Generación de respuestas estructuradas.
+- [x] Validación de respuestas.
+- [x] Reintentos ante respuestas JSON inválidas.
+- [x] Manejo de errores del proveedor.
+- [x] Medición de latencia y consumo de tokens.
+- [x] Nueve pruebas automatizadas aprobadas.
+- [x] Documentación técnica del proyecto.
 
----
+### Funcionalidades pendientes para etapas posteriores
 
-**Proyecto:** fde-cafeteria
-**Etapa:** Pre-Entrega 2 — Motor LLM base
-**Proveedor LLM:** Anthropic
-**Lenguaje:** Python
+- Integración con documentación operativa de la cafetería.
+- Recuperación de información mediante mecanismos de consulta documental.
+- Integración con sistemas externos.
+- Ejecución de acciones con aprobación humana.
+- Evaluación y mejora continua del comportamiento del agente.
+- Despliegue en un entorno de producción.
+
+## 12. Estado de la entrega
+
+| Elemento | Estado |
+|---|---|
+| Motor LLM base | Implementado |
+| Contratos Pydantic | Implementados |
+| Integración con Anthropic | Implementada |
+| Reintentos y manejo de errores | Implementados |
+| Pruebas automatizadas | 9 aprobadas |
+| Configuración | Implementada |
+| Documentación | Actualizada |
+
+**Proyecto:** FDE - Cafetería  
+**Entrega:** Pre-Entrega 2 (PE2)  
+**Etapa:** Motor LLM base  
+**Lenguaje:** Python 3.11+
