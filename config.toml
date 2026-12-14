@@ -1,0 +1,18 @@
+[modelo]
+proveedor = "anthropic"
+modelo = "claude-haiku-5-5"
+max_tokens = 700
+
+[precios_usd_por_millon]
+# Precios base consultados en la documentación oficial el 13-12-2026.
+# Verificar nuevamente antes de presentar las mediciones.
+entrada = 0.10
+salida = 0.50
+
+[motor]
+max_reintentos_validacion = 1
+
+[kpi]
+# La meta técnica de PE1 recuperada para el caso es p95 <= 5000 ms.
+# No confundir p95 con promedio; se reportarán ambas métricas cuando haya suficientes pruebas.
+meta_latencia_p95_ms = 5000
