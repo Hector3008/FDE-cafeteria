@@ -1,23 +1,76 @@
 {
   "proyecto": "fde-cafeteria",
   "etapa": "PE2",
-  "descripcion": "Resultados de la primera ejecución real del motor LLM con Anthropic.",
+  "descripcion": "Resultados de la ejecución real del motor LLM con Anthropic.",
   "consultas_ejecutadas": 5,
   "respuestas_validadas": 5,
   "metricas_agregadas": {
     "tokens_entrada_promedio": 1748.0,
-    "tokens_salida_promedio": 417.2,
-    "costo_promedio_usd": 0.0003834,
-    "costo_total_estimado_usd": 0.001917,
-    "latencia_promedio_ms": 2033.78,
-    "latencia_p95_observada_ms": 3050.72,
+    "tokens_salida_promedio": 417.8,
+    "costo_promedio_usd": 0.0003837,
+    "costo_total_estimado_usd": 0.0019185,
+    "latencia_promedio_ms": 2116.49,
+    "latencia_p95_observada_ms": 2429.14,
     "meta_latencia_ms": 5000,
     "meta_latencia_cumplida": true
   },
+  "consultas": [
+    {
+      "numero": 1,
+      "caso": "Solicitud completa",
+      "validada": true,
+      "tokens_entrada": 1747,
+      "tokens_salida": 319,
+      "costo_usd": 0.0003342,
+      "latencia_ms": 2009.72,
+      "intentos": 1
+    },
+    {
+      "numero": 2,
+      "caso": "Solicitud incompleta",
+      "validada": true,
+      "tokens_entrada": 1751,
+      "tokens_salida": 364,
+      "costo_usd": 0.0003571,
+      "latencia_ms": 1780.48,
+      "intentos": 1
+    },
+    {
+      "numero": 3,
+      "caso": "Solicitud confusa",
+      "validada": true,
+      "tokens_entrada": 1746,
+      "tokens_salida": 508,
+      "costo_usd": 0.0004286,
+      "latencia_ms": 2429.14,
+      "intentos": 1
+    },
+    {
+      "numero": 4,
+      "caso": "Consulta de stock",
+      "validada": true,
+      "tokens_entrada": 1748,
+      "tokens_salida": 503,
+      "costo_usd": 0.0004263,
+      "latencia_ms": 2421.16,
+      "intentos": 1
+    },
+    {
+      "numero": 5,
+      "caso": "Fuera de tema",
+      "validada": true,
+      "tokens_entrada": 1748,
+      "tokens_salida": 395,
+      "costo_usd": 0.0003723,
+      "latencia_ms": 1941.95,
+      "intentos": 1
+    }
+  ],
   "observaciones": [
     "Las cinco consultas reales produjeron respuestas validadas por el contrato Pydantic.",
     "La latencia p95 observada se calculó con cinco mediciones y corresponde al máximo de la muestra.",
-    "No se conservaron los registros individuales completos de las consultas.",
-    "No se repitieron llamadas a Anthropic para reconstruir los resultados."
+    "Las cinco consultas se procesaron en un solo intento.",
+    "El costo total estimado de la ejecución fue de USD 0.0019185.",
+    "Los resultados individuales corresponden a la salida real de la ejecución del motor."
   ]
 }

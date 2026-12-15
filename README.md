@@ -226,7 +226,7 @@ tests/test_contratos.py
 tests/test_motor.py
 3 PASSED
 
-============================== 9 passed in 6.51s ===============================
+============================== 9 passed in 7.08s ===============================
 ```
 
 | Indicador | Resultado |
@@ -239,28 +239,50 @@ tests/test_motor.py
 
 ## 9. Resultados de evaluación del motor LLM
 
-Se realizaron cinco consultas reales para evaluar el comportamiento del motor.
+Se realizaron cinco consultas reales a través de la API de Anthropic para evaluar el comportamiento del motor ante distintos escenarios operativos.
 
-La evaluación contempla el procesamiento de solicitudes, la interpretación de los mensajes y la generación de respuestas estructuradas.
+### 9.1. Resultados individuales
 
-Se consideran indicadores técnicos como:
+| Consulta | Caso | Tokens entrada | Tokens salida | Costo USD | Latencia ms |
+|---|---|---:|---:|---:|---:|
+| 1 | Solicitud completa | 1747 | 319 | 0.0003342 | 2009.72 |
+| 2 | Solicitud incompleta | 1751 | 364 | 0.0003571 | 1780.48 |
+| 3 | Solicitud confusa | 1746 | 508 | 0.0004286 | 2429.14 |
+| 4 | Consulta de stock | 1748 | 503 | 0.0004263 | 2421.16 |
+| 5 | Fuera de tema | 1748 | 395 | 0.0003723 | 1941.95 |
 
-- Latencia de respuesta.
-- Consumo de tokens de entrada.
-- Consumo de tokens de salida.
-- Costo estimado por consulta.
-- Cumplimiento del contrato de salida.
+Las cinco respuestas fueron validadas correctamente por los contratos Pydantic. Todas se procesaron en un único intento.
 
-### Consideraciones sobre la evaluación
+### 9.2. Métricas agregadas
 
-La muestra de evaluación está compuesta por cinco consultas. Por tanto, el percentil 95 (p95) calculado corresponde al máximo de la muestra y constituye una evidencia inicial de desempeño, no una prueba de rendimiento bajo carga sostenida.
+| Indicador | Resultado |
+|---|---:|
+| Consultas ejecutadas | 5 |
+| Respuestas validadas | 5 |
+| Promedio tokens de entrada | 1748.00 |
+| Promedio tokens de salida | 417.80 |
+| Costo promedio por consulta | USD 0.0003837 |
+| Costo total estimado | USD 0.0019185 |
+| Latencia promedio | 2116.49 ms |
+| Latencia p95 observada | 2429.14 ms |
+| Meta de latencia | 5000 ms |
+| Resultado de la meta | Cumplida |
 
-La meta técnica establecida para el proyecto es:
+### 9.3. Análisis de resultados
 
-**Latencia p95 menor o igual a 5000 ms.**
+Las cinco consultas fueron procesadas correctamente y generaron respuestas compatibles con la estructura de salida definida mediante Pydantic.
 
-Los resultados experimentales deben interpretarse considerando el tamaño reducido de la muestra.
+El motor pudo interpretar solicitudes completas, detectar información faltante, identificar mensajes ambiguos, derivar consultas que requieren acceso a información externa y reconocer mensajes fuera del alcance operativo de la cafetería.
 
+La latencia promedio fue de aproximadamente 2.12 segundos y la latencia p95 observada fue de 2.43 segundos, por debajo del objetivo de 5 segundos establecido para el proyecto.
+
+El costo total estimado de las cinco consultas fue de USD 0.0019185.
+
+### 9.4. Consideraciones sobre la evaluación
+
+La muestra está compuesta por cinco consultas reales. Debido a su tamaño reducido, el p95 observado corresponde al máximo de las cinco mediciones y constituye una evidencia inicial de desempeño, no una prueba de rendimiento bajo carga sostenida.
+
+Los resultados permiten comprobar el funcionamiento inicial del motor, pero no representan una evaluación exhaustiva de su comportamiento en producción.
 ## 10. Seguridad y control
 
 El proyecto contempla las siguientes medidas:
